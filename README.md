@@ -1,6 +1,16 @@
-# sentiment-api
+<p align="center"><img src="assets/banner.png" alt="sentiment-api banner" width="100%"></p>
 
-**A sentiment-analysis REST API — TF-IDF + logistic regression trained on a small bundled dataset, served with FastAPI.**
+<h1 align="center">sentiment-api</h1>
+<p align="center"><b>A sentiment-analysis REST API — TF-IDF + logistic regression trained on a small bundled dataset, served with FastAPI.</b></p>
+
+<p align="center">
+  <a href="https://github.com/vivekghodekar001/sentiment-api/actions/workflows/ci.yml"><img src="https://github.com/vivekghodekar001/sentiment-api/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/python-3.11-blue" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  <a href="https://sentiment-api-psi.vercel.app"><img src="https://img.shields.io/badge/demo-live-brightgreen" alt="Live demo"></a>
+</p>
+
+<p align="center">🚀 <b>Live demo:</b> <a href="https://sentiment-api-psi.vercel.app">https://sentiment-api-psi.vercel.app</a></p>
 
 ## Features
 - scikit-learn pipeline: TF-IDF vectorizer + logistic regression
@@ -16,7 +26,7 @@ request text ─► pipeline.predict_proba ─► {"label", "positive_probabilit
 
 ## Quickstart
 ```bash
-git clone <this-repo-url>
+git clone https://github.com/vivekghodekar001/sentiment-api.git
 cd sentiment-api
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt pytest
@@ -59,3 +69,7 @@ Tests: 3 passed.
 
 ## Tech stack
 Python, scikit-learn, FastAPI, Uvicorn, pytest. MIT license.
+
+---
+
+<p align="right"><sub>Demo project · synthetic/bundled data · metrics measured from local runs</sub></p>
