@@ -1,43 +1,57 @@
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
+"""Sentiment classification trained on the real UCI Sentiment Labelled Sentences dataset.
 
-# Small bundled, hand-written demo dataset (not scraped data).
-TEXTS = [
-    "I love this product, it works great", "Excellent quality and fast delivery",
-    "This is amazing, highly recommended", "Very happy with the purchase",
-    "Great value for money, superb", "The service was wonderful and kind",
-    "Fantastic experience from start to finish", "I am delighted with the results",
-    "Perfect, exactly what I needed", "Brilliant design and easy to use",
-    "Good quality and I am happy", "Works great and looks excellent",
-    "I love the design, very good", "Happy with this great product",
-    "Excellent service, I recommend it", "Wonderful quality, very happy",
-    "Great purchase, works perfectly", "Amazing value, I love it",
-    "Superb and easy, highly recommended", "Delighted, excellent in every way",
-    "Terrible quality, broke immediately", "I hate this, worst purchase ever",
-    "Awful service and rude staff", "Very disappointed, do not buy",
-    "The product is useless and slow", "Horrible experience, waste of money",
-    "Bad quality and late delivery", "I regret buying this junk",
-    "Poor design, frustrating to use", "Dreadful, it stopped working",
-    "Bad quality and I am unhappy", "Works poorly and looks awful",
-    "I hate the design, very bad", "Unhappy with this terrible product",
-    "Awful service, I do not recommend it", "Horrible quality, very unhappy",
-    "Bad purchase, works badly", "Terrible value, I hate it",
-    "Dreadful and hard, not recommended", "Disappointed, awful in every way",
-]
-LABELS = [1] * 20 + [0] * 20
+The deployed model is exported to model.json (TF-IDF vocabulary, IDF weights,
+logistic-regression coefficients) so the API serves the exact trained model
+without retraining at cold start.
+"""
+import io, json, re, urllib.request, zipfile
+from pathlib import Path
+import numpy as np
+
+DATA_URL = "https://archive.ics.uci.edu/ml/machine-learning-databases/00331/sentiment%20labelled%20sentences.zip"
+MODEL_PATH = Path(__file__).with_name("model.json")
+
+def load_dataset():
+    req = urllib.request.Request(DATA_URL, headers={"User-Agent": "Mozilla/5.0"})
+    z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(req, timeout=120).read()))
+    texts, labels = [], []
+    for name in z.namelist():
+        if name.endswith("_labelled.txt") and "__MACOSX" not in name:
+            for line in z.read(name).decode("utf-8", "ignore").splitlines():
+                if "\t" in line:
+                    t, lab = line.rsplit("\t", 1)
+                    if lab.strip() in ("0", "1"): texts.append(t.strip()); labels.append(int(lab))
+    return texts, labels
 
 def train_model():
-    pipe = Pipeline([("tfidf", TfidfVectorizer()),
-                     ("clf", LogisticRegression(max_iter=1000))])
-    return pipe.fit(TEXTS, LABELS)
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    texts, labels = load_dataset()
+    return make_pipeline(TfidfVectorizer(max_features=2000, ngram_range=(1, 2)),
+                         LogisticRegression(max_iter=1000)).fit(texts, labels)
 
-def evaluate():
-    Xtr, Xte, ytr, yte = train_test_split(TEXTS, LABELS, test_size=0.3,
-                                          random_state=1, stratify=LABELS)
-    pipe = Pipeline([("tfidf", TfidfVectorizer()),
-                     ("clf", LogisticRegression(max_iter=1000))]).fit(Xtr, ytr)
-    return {"held_out_accuracy": round(float(accuracy_score(yte, pipe.predict(Xte))), 4),
-            "n_train": len(ytr), "n_test": len(yte)}
+class ExportedModel:
+    """Reimplements the trained TF-IDF + logistic regression from model.json."""
+    def __init__(self, path=MODEL_PATH):
+        m = json.loads(Path(path).read_text())
+        self.vocab, self.idf = m["vocab"], np.array(m["idf"])
+        self.coef, self.intercept = np.array(m["coef"]), float(m["intercept"])
+    def _features(self, text):
+        tokens = re.findall(r"\b\w\w+\b", text.lower())
+        grams = tokens + [tokens[i] + " " + tokens[i + 1] for i in range(len(tokens) - 1)]
+        x = np.zeros(len(self.idf))
+        for g in grams:
+            if g in self.vocab: x[self.vocab[g]] += 1
+        x = x * self.idf
+        n = np.linalg.norm(x)
+        return x / n if n else x
+    def predict_proba_one(self, text):
+        z = float(self._features(text) @ self.coef + self.intercept)
+        return 1 / (1 + np.exp(-z))
+    def predict(self, text):
+        p = self.predict_proba_one(text)
+        return ("positive" if p >= 0.5 else "negative"), round(float(p), 4)
+
+def load_model():
+    return ExportedModel()
