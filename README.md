@@ -26,6 +26,7 @@ A TF-IDF + logistic-regression sentiment classifier trained on 3,000 real review
 - 5,000-feature TF-IDF (1–2 grams, sublinear) + logistic regression (C=10)
 - Single and batch scoring with latency display
 - Exported model artifact served verbatim by the API
+- Input-first: score your own text, batch lines, or an uploaded .txt file
 - Held-out accuracy 0.800 on real sentences
 
 ## Architecture

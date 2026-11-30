@@ -29,6 +29,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;b
 footer{max-width:1180px;margin:auto;padding:0 18px 22px;color:var(--mut);font-size:12.5px}
 code{background:var(--line);padding:1px 6px;border-radius:5px;font-size:12.5px}
 .hbar img{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:4px 12px}
+.numgrid label{margin:8px 0 3px}
+.hint{font-size:12.5px;color:var(--mut)}
+input[type=file]{padding:7px}
+.err{color:#dc2626;font-weight:600}
 /* Liquid glass / glassmorphism */
 body.liquid{background:radial-gradient(circle at 15% 10%,rgba(45,212,191,.28),transparent 34%),radial-gradient(circle at 85% 0%,rgba(56,189,248,.25),transparent 32%),var(--bg)}
 body.liquid .card,body.liquid .kpi,body.glass .card,body.glass .kpi{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045));backdrop-filter:blur(16px) saturate(1.35);border-color:rgba(255,255,255,.22);box-shadow:0 18px 45px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22)}
@@ -69,12 +74,14 @@ body.minimal .hbar img{box-shadow:none}
 <header><div class="hbar"><img src="assets/logo.webp" alt="sentiment-api logo"><div><b>sentiment-api</b><div class="sub">Sentiment analysis as a clean REST API</div></div><span class="chip"><b>0.8</b> accuracy · 3,000 real sentences</span></div>
 <div class="tabs"><button class="tab on" data-p="p0">Triage</button><button class="tab" data-p="p1">Model card</button><button class="tab" data-p="p2">Data & methods</button></div></header>
 <main><section class="pane on" id="p0">
-<div class="grid"><div class="card"><h3>Score a review (live API)</h3>
-<textarea id="txt" rows="3">The battery life is amazing and the screen looks gorgeous</textarea>
-<button class="go" id="go">POST /predict</button><div id="out"></div>
-<h3 style="margin-top:16px">Batch scoring</h3><textarea id="batch" rows="3">Loved every minute of it
+<div class="grid"><div class="card"><h3>Score your own text (live API)</h3>
+<label>Your review / sentence</label><textarea id="txt" rows="3">The battery life is amazing and the screen looks gorgeous</textarea>
+<p class="hint"><span id="cnt">0</span> characters · try: <button class="ghost ex">Absolutely loved it, best purchase ever</button> <button class="ghost ex">Broke after two days, total waste of money</button></p>
+<button class="go" id="go">Score my text</button><div id="out"></div>
+<h3 style="margin-top:16px">Batch scoring — your lines or a .txt file</h3><textarea id="batch" rows="3">Loved every minute of it
 Worst purchase I have ever made
 It works fine, nothing special</textarea>
+<label>…or upload a text file (one review per line)</label><input type="file" id="bf" accept=".txt,.csv">
 <button class="ghost" id="bgo">Score batch</button><div id="bout"></div></div>
 <div class="card"><h3>Session history</h3><div id="hist"><p class="mut">Scores you run appear here with latency.</p></div></div></div></section><section class="pane" id="p1">
 <div class="kpis"><div class="kpi"><b>0.8</b><span>Held-out accuracy</span></div><div class="kpi"><b>0.7978</b><span>F1</span></div><div class="kpi"><b>3,000</b><span>Training sentences</span></div><div class="kpi"><b>5,000 TF-IDF</b><span>Features</span></div></div>
@@ -90,7 +97,10 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelect
 const $=id=>document.getElementById(id);const hist=[];
 async function score(t){const t0=performance.now();const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});const j=await r.json();return{...j,ms:Math.round(performance.now()-t0)}}
 function render(j){const p=j.positive_probability??j.probability;return `<p class="big" style="color:${j.label==='positive'?'#16a34a':'#dc2626'}">${j.label}</p><div class="bar"><i style="width:${Math.round(p*100)}%"></i></div><p>P(positive) <b>${p}</b> · ${j.ms} ms</p>`}
-$('go').onclick=async()=>{const j=await score($('txt').value);$('out').innerHTML=render(j);hist.unshift({t:$('txt').value.slice(0,50),...j});
+const updCnt=()=>$('cnt').textContent=$('txt').value.length;$('txt').oninput=updCnt;updCnt();
+document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{$('txt').value=b.textContent;updCnt();$('go').click()});
+$('bf').onchange=async e=>{const f=e.target.files[0];if(f)$('batch').value=await f.text()};
+$('go').onclick=async()=>{if(!$('txt').value.trim()){$('out').innerHTML='<p class="err">Type some text first.</p>';return}const j=await score($('txt').value);$('out').innerHTML=render(j);hist.unshift({t:$('txt').value.slice(0,50),...j});
 $('hist').innerHTML=hist.map(h=>`<p>“${h.t}…” → <b>${h.label}</b> (${h.positive_probability??h.probability}, ${h.ms} ms)</p>`).join('')};
 $('bgo').onclick=async()=>{const lines=$('batch').value.split('\n').filter(x=>x.trim());let html='<table><tr><th>Text</th><th>Label</th><th>P(pos)</th></tr>';
 for(const l of lines){const j=await score(l);html+=`<tr><td>${l.slice(0,40)}</td><td>${j.label}</td><td>${j.positive_probability??j.probability}</td></tr>`}$('bout').innerHTML=html+'</table>'};
