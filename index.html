@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sentiment-api</title><style>:root{--bg:#fff7ed;--card:#ffffff;--ink:#1c1917;--mut:#78716c;--line:#fed7aa;--acc:#e11d48;--hdr:rgba(255,247,237,.92)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:10;background:var(--hdr);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1180px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 18px}
+.hbar img{width:40px;height:40px;border-radius:10px}
+.hbar b{font-size:17px}.hbar .sub{color:var(--mut);font-size:12.5px}
+.chip{margin-left:auto;font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--mut)}
+.chip b{color:var(--acc)}
+.tabs{max-width:1180px;margin:auto;display:flex;gap:6px;padding:0 18px 10px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 16px;border-radius:999px;cursor:pointer;font-size:13.5px}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:1180px;margin:auto;padding:16px 18px 28px}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 8px;font-size:15px}.card p{color:var(--mut);font-size:13.5px;line-height:1.55;margin:6px 0}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+button.go{background:var(--acc);color:#fff;border:0;padding:10px 18px;border-radius:9px;cursor:pointer;font-weight:600;margin-top:12px}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.big{font-size:30px;font-weight:800}.mut{color:var(--mut)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{font-size:20px;display:block}.kpi span{font-size:12px;color:var(--mut)}
+footer{max-width:1180px;margin:auto;padding:0 18px 22px;color:var(--mut);font-size:12.5px}
+code{background:var(--line);padding:1px 6px;border-radius:5px;font-size:12.5px}
+.hbar img{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+/* Liquid glass / glassmorphism */
+body.liquid{background:radial-gradient(circle at 15% 10%,rgba(45,212,191,.28),transparent 34%),radial-gradient(circle at 85% 0%,rgba(56,189,248,.25),transparent 32%),var(--bg)}
+body.liquid .card,body.liquid .kpi,body.glass .card,body.glass .kpi{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045));backdrop-filter:blur(16px) saturate(1.35);border-color:rgba(255,255,255,.22);box-shadow:0 18px 45px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22)}
+body.liquid header,body.glass header{box-shadow:0 12px 35px rgba(0,0,0,.18)}
+/* Claymorphism */
+body.clay .card,body.clay .kpi{border-radius:24px;border:0;box-shadow:12px 12px 24px rgba(120,53,15,.13),-10px -10px 22px rgba(255,255,255,.85),inset 2px 2px 5px rgba(255,255,255,.75),inset -4px -4px 8px rgba(120,53,15,.08)}
+body.clay button.go,body.clay .tab.on{border-radius:999px;box-shadow:6px 6px 14px rgba(120,53,15,.18),inset 2px 2px 4px rgba(255,255,255,.35)}
+/* Neumorphism */
+body.neu .card,body.neu .kpi{border:0;border-radius:20px;box-shadow:9px 9px 18px rgba(0,0,0,.28),-7px -7px 16px rgba(255,255,255,.055)}
+body.neu input,body.neu textarea,body.neu select{border:0;box-shadow:inset 5px 5px 10px rgba(0,0,0,.25),inset -4px -4px 9px rgba(255,255,255,.05)}
+body.neu button.go,body.neu .tab.on{box-shadow:6px 6px 14px rgba(0,0,0,.28),-4px -4px 10px rgba(255,255,255,.06)}
+/* Brutalism */
+body.brutal .card,body.brutal .kpi{border:2px solid var(--ink);border-radius:4px;box-shadow:7px 7px 0 var(--acc)}
+body.brutal button.go,body.brutal .tab{border:2px solid var(--ink);border-radius:3px;box-shadow:4px 4px 0 var(--ink);text-transform:uppercase;letter-spacing:.04em}
+body.brutal .hbar b{text-transform:uppercase;letter-spacing:.05em}
+/* Skeuomorphism / paper */
+body.skeuo{background-image:linear-gradient(rgba(120,90,40,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(120,90,40,.04) 1px,transparent 1px);background-size:26px 26px}
+body.skeuo .card,body.skeuo .kpi{box-shadow:0 12px 24px rgba(80,60,30,.13),inset 0 1px 0 #fff,inset 0 -8px 18px rgba(120,90,40,.06);border-radius:10px}
+body.skeuo button.go{box-shadow:0 4px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+/* Maximalism */
+body.maximal{background:radial-gradient(circle at 8% 12%,rgba(245,158,11,.32),transparent 28%),radial-gradient(circle at 92% 8%,rgba(236,72,153,.28),transparent 30%),radial-gradient(circle at 50% 100%,rgba(124,58,237,.3),transparent 38%),var(--bg)}
+body.maximal .card,body.maximal .kpi{border-radius:22px;box-shadow:0 20px 45px rgba(0,0,0,.32)}
+body.maximal .hbar b{font-size:20px;letter-spacing:.02em}
+/* Bento grid */
+body.bento .grid{grid-template-columns:1.25fr .75fr}
+body.bento .card:first-child{grid-row:span 1}
+body.bento .kpis{grid-template-columns:1.3fr 1fr 1fr .8fr}
+@media(max-width:820px){body.bento .grid,body.bento .kpis{grid-template-columns:1fr}}
+/* Spatial UI */
+body.spatial main{perspective:1200px}
+body.spatial .card,body.spatial .kpi{transform:translateZ(0);box-shadow:0 22px 50px rgba(0,0,0,.28),0 4px 14px rgba(0,0,0,.18)}
+body.spatial .card:hover{transform:translateY(-2px)}
+body.spatial header{margin:10px auto 0;max-width:1180px;border:1px solid var(--line);border-radius:18px}
+/* Minimalism */
+body.minimal .card,body.minimal .kpi{box-shadow:none;border-radius:12px}
+body.minimal .hbar img{box-shadow:none}
+</style></head><body class="clay minimal">
+<header><div class="hbar"><img src="assets/logo.webp" alt="sentiment-api logo"><div><b>sentiment-api</b><div class="sub">Sentiment analysis as a clean REST API</div></div><span class="chip"><b>0.8</b> accuracy · 3,000 real sentences</span></div>
+<div class="tabs"><button class="tab on" data-p="p0">Triage</button><button class="tab" data-p="p1">Model card</button><button class="tab" data-p="p2">Data & methods</button></div></header>
+<main><section class="pane on" id="p0">
+<div class="grid"><div class="card"><h3>Score a review (live API)</h3>
+<textarea id="txt" rows="3">The battery life is amazing and the screen looks gorgeous</textarea>
+<button class="go" id="go">POST /predict</button><div id="out"></div>
+<h3 style="margin-top:16px">Batch scoring</h3><textarea id="batch" rows="3">Loved every minute of it
+Worst purchase I have ever made
+It works fine, nothing special</textarea>
+<button class="ghost" id="bgo">Score batch</button><div id="bout"></div></div>
+<div class="card"><h3>Session history</h3><div id="hist"><p class="mut">Scores you run appear here with latency.</p></div></div></div></section><section class="pane" id="p1">
+<div class="kpis"><div class="kpi"><b>0.8</b><span>Held-out accuracy</span></div><div class="kpi"><b>0.7978</b><span>F1</span></div><div class="kpi"><b>3,000</b><span>Training sentences</span></div><div class="kpi"><b>5,000 TF-IDF</b><span>Features</span></div></div>
+<div class="card" style="margin-top:14px"><h3>Real held-out examples</h3><table><tr><th>Sentence</th><th>True label</th></tr><tr><td>It fits comfortably in either ear, the sound is clear and loud, and th…</td><td>positive</td></tr><tr><td>is pretty funny.…</td><td>positive</td></tr><tr><td>The kids are annoying.…</td><td>negative</td></tr><tr><td>there are so many problems i dont know where to start.…</td><td>negative</td></tr><tr><td>As I said above....PRETTY USELESS!…</td><td>negative</td></tr><tr><td>I love this place.…</td><td>positive</td></tr><tr><td>I give Wirefly 1 star.I will contact Cingular/AT&T; and inform them of…</td><td>negative</td></tr><tr><td>The death row scenes were entirely unmoving.…</td><td>negative</td></tr></table>
+<p>TF-IDF (1–2 grams, sublinear) + logistic regression (C=10), tuned on the UCI Sentiment Labelled Sentences split. The exported model artifact is served by FastAPI — the API scores with the exact trained weights.</p></div></section><section class="pane" id="p2">
+<div class="card"><h3>Dataset</h3><p><b>UCI Sentiment Labelled Sentences</b> — Real labelled sentences from Amazon, IMDb, and Yelp reviews (1,000 each). Source: <a href="https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences">UCI</a>.</p>
+<h3>API</h3><p><code>POST /predict</code> with <code>{"text": "..."}</code> returns label + positive probability. <code>GET /health</code> for liveness.</p>
+<h3>Limits</h3><p>Short review sentences only; sarcasm and domain shift (e.g. finance text) degrade accuracy.</p></div></section></main>
+<footer>Trained and tested on a real public dataset · metrics measured on held-out data · <a href="https://github.com/vivekghodekar001/sentiment-api">source code</a></footer>
+<script>
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.p).classList.add('on')});
+
+const $=id=>document.getElementById(id);const hist=[];
+async function score(t){const t0=performance.now();const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});const j=await r.json();return{...j,ms:Math.round(performance.now()-t0)}}
+function render(j){const p=j.positive_probability??j.probability;return `<p class="big" style="color:${j.label==='positive'?'#16a34a':'#dc2626'}">${j.label}</p><div class="bar"><i style="width:${Math.round(p*100)}%"></i></div><p>P(positive) <b>${p}</b> · ${j.ms} ms</p>`}
+$('go').onclick=async()=>{const j=await score($('txt').value);$('out').innerHTML=render(j);hist.unshift({t:$('txt').value.slice(0,50),...j});
+$('hist').innerHTML=hist.map(h=>`<p>“${h.t}…” → <b>${h.label}</b> (${h.positive_probability??h.probability}, ${h.ms} ms)</p>`).join('')};
+$('bgo').onclick=async()=>{const lines=$('batch').value.split('\n').filter(x=>x.trim());let html='<table><tr><th>Text</th><th>Label</th><th>P(pos)</th></tr>';
+for(const l of lines){const j=await score(l);html+=`<tr><td>${l.slice(0,40)}</td><td>${j.label}</td><td>${j.positive_probability??j.probability}</td></tr>`}$('bout').innerHTML=html+'</table>'};
+</script></body></html>
