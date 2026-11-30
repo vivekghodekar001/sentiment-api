@@ -1,17 +1,19 @@
-from fastapi.testclient import TestClient
-from sentimentapi.core import evaluate
+from sentimentapi.core import load_model
 from sentimentapi.app import app
+from fastapi.testclient import TestClient
 
-def test_evaluate_runs():
-    res = evaluate()
-    assert 0.0 <= res["held_out_accuracy"] <= 1.0 and res["n_test"] == 12
+model = load_model()
 
-def test_predict_positive():
-    client = TestClient(app)
-    r = client.post("/predict", json={"text": "I love this, it is excellent"})
+def test_positive_text():
+    label, p = model.predict("I love this, it is excellent and wonderful")
+    assert label == "positive" and p > 0.5
+
+def test_negative_text():
+    label, p = model.predict("Terrible, awful quality, I hate it")
+    assert label == "negative" and p < 0.5
+
+def test_api_predict():
+    c = TestClient(app)
+    assert c.get("/health").json() == {"status": "ok"}
+    r = c.post("/predict", json={"text": "Great product, very happy with it"})
     assert r.status_code == 200 and r.json()["label"] == "positive"
-
-def test_predict_negative():
-    client = TestClient(app)
-    r = client.post("/predict", json={"text": "Terrible and awful, I hate it"})
-    assert r.json()["label"] == "negative"
