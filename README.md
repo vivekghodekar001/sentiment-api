@@ -1,75 +1,53 @@
 <p align="center"><img src="assets/banner.png" alt="sentiment-api banner" width="100%"></p>
 
 <h1 align="center">sentiment-api</h1>
-<p align="center"><b>A sentiment-analysis REST API — TF-IDF + logistic regression trained on a small bundled dataset, served with FastAPI.</b></p>
+
+<p align="center"><strong>Sentiment analysis as a clean REST API.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/vivekghodekar001/sentiment-api/actions/workflows/ci.yml"><img src="https://github.com/vivekghodekar001/sentiment-api/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://github.com/vivekghodekar001/sentiment-api/actions/workflows/ci.yml/badge.svg" alt="CI">
   <img src="https://img.shields.io/badge/python-3.11-blue" alt="Python 3.11">
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
-  <a href="https://sentiment-api-psi.vercel.app"><img src="https://img.shields.io/badge/demo-live-brightgreen" alt="Live demo"></a>
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
+  <a href="https://sentiment-api-psi.vercel.app"><img src="https://img.shields.io/badge/live-demo-brightgreen" alt="Live demo"></a>
 </p>
 
-<p align="center">🚀 <b>Live demo:</b> <a href="https://sentiment-api-psi.vercel.app">https://sentiment-api-psi.vercel.app</a></p>
+<p align="center">🚀 <strong>Live demo:</strong> <a href="https://sentiment-api-psi.vercel.app">https://sentiment-api-psi.vercel.app</a></p>
+
+sentiment-api is a TF-IDF + logistic-regression sentiment classifier trained on 3,000 real labelled sentences from Amazon, IMDb, and Yelp reviews (UCI Sentiment Labelled Sentences). The trained model is exported to `model.json` and served by FastAPI with single and batch scoring.
+
+## Dataset
+
+**UCI Sentiment Labelled Sentences** — Real labelled sentences from Amazon, IMDb, and Yelp reviews (1,000 each). Source: https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences
+
+## Results (measured on held-out real data)
+
+| Metric | Value |
+| --- | --- |
+| Held-out accuracy | 0.784 |
+| Held-out F1 | 0.7817 |
+| Test sentences | 750 |
+| Confusion matrix | [[298, 77], [85, 290]] |
 
 ## Features
-- scikit-learn pipeline: TF-IDF vectorizer + logistic regression
-- `POST /predict` returns label and positive-class probability; `GET /health` for liveness
-- Held-out evaluation script with an honest small-data accuracy
-- Bundled hand-written demo dataset (40 short reviews, balanced)
 
-## Architecture
-```text
-bundled texts ─► TF-IDF ─► logistic regression ─► trained pipeline
-request text ─► pipeline.predict_proba ─► {"label", "positive_probability"}
-```
+- TF-IDF (1–2 grams) + logistic regression
+- Exported model artifact served without retraining
+- Single + batch scoring with CSV export
+- Token-contribution explanations in the web tool
 
 ## Quickstart
+
 ```bash
 git clone https://github.com/vivekghodekar001/sentiment-api.git
 cd sentiment-api
-python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt pytest
 python -m pytest -q
 PYTHONPATH=src python scripts/run_demo.py
 ```
-Run the API:
-```bash
-PYTHONPATH=src uvicorn sentimentapi.app:app --port 8000
-curl -X POST localhost:8000/predict -H 'Content-Type: application/json' \
-  -d '{"text": "I love this, it is excellent"}'
-```
-
-## API
-| Endpoint | Description |
-|---|---|
-| `GET /health` | Returns `{"status": "ok"}` |
-| `POST /predict` | Body: `{"text": "..."}`; returns `label` and `positive_probability` |
-
-## Results (measured)
-Held-out split of the bundled 40-text dataset (28 train / 12 test, seed 1):
-
-| Metric | Value |
-|---|---:|
-| Held-out accuracy | 0.6667 |
-| Sample: "This is fantastic and I love it" | positive |
-| Sample: "Awful, broke on day one" | negative |
-
-Tests: 3 passed.
 
 ## Limitations
-- The bundled dataset is tiny and hand-written; 0.6667 held-out accuracy reflects that, not production quality
-- Binary sentiment only; no neutral class, sarcasm, or multilingual support
-- Model retrains at startup from the bundled data
 
-## Roadmap
-- Larger public dataset option (e.g., IMDB) with the same pipeline
-- Neutral class and probability calibration
-- Model persistence + versioned loading
-
-## Tech stack
-Python, scikit-learn, FastAPI, Uvicorn, pytest. MIT license.
+Short review sentences only; sarcasm and domain shift (e.g. finance text) will degrade accuracy.
 
 ---
-
-<p align="right"><sub>Demo project · synthetic/bundled data · metrics measured from local runs</sub></p>
+<p align="right"><sub>Trained and tested on a real public dataset · metrics measured on held-out data</sub></p>
