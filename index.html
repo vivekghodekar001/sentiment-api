@@ -1,5 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>sentiment-api</title><style>:root{--bg:#fff7ed;--card:#ffffff;--ink:#1c1917;--mut:#78716c;--line:#fed7aa;--acc:#e11d48;--hdr:rgba(255,247,237,.92)}
+<title>sentiment-api — Sentiment Scoring</title>
+<meta name="description" content="Score the sentiment of your own text with a TF-IDF logistic model trained on UCI labelled review sentences.">
+<link rel="icon" href="assets/logo.webp">
+<style>:root{--bg:#fff7ed;--card:#ffffff;--ink:#1c1917;--mut:#78716c;--line:#fed7aa;--acc:#e11d48;--hdr:rgba(255,247,237,.92)}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
 header{position:sticky;top:0;z-index:10;background:var(--hdr);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .hbar{max-width:1180px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 18px}
@@ -72,17 +75,17 @@ body.minimal .card,body.minimal .kpi{box-shadow:none;border-radius:12px}
 body.minimal .hbar img{box-shadow:none}
 </style></head><body class="clay minimal">
 <header><div class="hbar"><img src="assets/logo.webp" alt="sentiment-api logo"><div><b>sentiment-api</b><div class="sub">Sentiment analysis as a clean REST API</div></div><span class="chip"><b>0.8</b> accuracy · 3,000 real sentences</span></div>
-<div class="tabs"><button class="tab on" data-p="p0">Triage</button><button class="tab" data-p="p1">Model card</button><button class="tab" data-p="p2">Data & methods</button></div></header>
+<div class="tabs"><button type="button" class="tab on" data-p="p0">Triage</button><button type="button" class="tab" data-p="p1">Model card</button><button type="button" class="tab" data-p="p2">Data & methods</button></div></header>
 <main><section class="pane on" id="p0">
 <div class="grid"><div class="card"><h3>Score your own text (live API)</h3>
 <label>Your review / sentence</label><textarea id="txt" rows="3">The battery life is amazing and the screen looks gorgeous</textarea>
-<p class="hint"><span id="cnt">0</span> characters · try: <button class="ghost ex">Absolutely loved it, best purchase ever</button> <button class="ghost ex">Broke after two days, total waste of money</button></p>
-<button class="go" id="go">Score my text</button><div id="out"></div>
+<p class="hint"><span id="cnt">0</span> characters · try: <button type="button" class="ghost ex">Absolutely loved it, best purchase ever</button> <button type="button" class="ghost ex">Broke after two days, total waste of money</button></p>
+<button type="button" class="go" id="go">Score my text</button><div id="out"></div>
 <h3 style="margin-top:16px">Batch scoring — your lines or a .txt file</h3><textarea id="batch" rows="3">Loved every minute of it
 Worst purchase I have ever made
 It works fine, nothing special</textarea>
 <label>…or upload a text file (one review per line)</label><input type="file" id="bf" accept=".txt,.csv">
-<button class="ghost" id="bgo">Score batch</button><div id="bout"></div></div>
+<button type="button" class="ghost" id="bgo">Score batch</button><div id="bout"></div></div>
 <div class="card"><h3>Session history</h3><div id="hist"><p class="mut">Scores you run appear here with latency.</p></div></div></div></section><section class="pane" id="p1">
 <div class="kpis"><div class="kpi"><b>0.8</b><span>Held-out accuracy</span></div><div class="kpi"><b>0.7978</b><span>F1</span></div><div class="kpi"><b>3,000</b><span>Training sentences</span></div><div class="kpi"><b>5,000 TF-IDF</b><span>Features</span></div></div>
 <div class="card" style="margin-top:14px"><h3>Real held-out examples</h3><table><tr><th>Sentence</th><th>True label</th></tr><tr><td>It fits comfortably in either ear, the sound is clear and loud, and th…</td><td>positive</td></tr><tr><td>is pretty funny.…</td><td>positive</td></tr><tr><td>The kids are annoying.…</td><td>negative</td></tr><tr><td>there are so many problems i dont know where to start.…</td><td>negative</td></tr><tr><td>As I said above....PRETTY USELESS!…</td><td>negative</td></tr><tr><td>I love this place.…</td><td>positive</td></tr><tr><td>I give Wirefly 1 star.I will contact Cingular/AT&T; and inform them of…</td><td>negative</td></tr><tr><td>The death row scenes were entirely unmoving.…</td><td>negative</td></tr></table>
